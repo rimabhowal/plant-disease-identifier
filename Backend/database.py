@@ -1,0 +1,60 @@
+"""
+database.py — SQLite setup for storing plant analysis results.
+"""
+import sqlite3
+
+DB_NAME = "plants.db"
+
+
+def init_db():
+    """Create the plants table if it doesn't exist yet."""
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS plants (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_email TEXT NOT NULL,
+            image_path TEXT NOT NULL,
+            plant_name TEXT,
+            disease TEXT,
+            pests TEXT,
+            health_status TEXT,
+            treatment TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+
+def save_plant(user_email, image_path, analysis):
+    """Save a plant analysis result to the database. Returns the new plant's id."""
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO plants (user_email, image_path, plant_name, disease, pests, health_status, treatment)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        user_email,
+        image_path,
+        analysis.get("plant_name", "Unknown"),
+        analysis.get("disease", "Unknown"),
+        analysis.get("pests", "None"),
+        analysis.get("health_status", "Unknown"),
+        analysis.get("treatment", "None"),
+    ))
+    conn.commit()
+    plant_id = cursor.lastrowid
+    conn.close()
+    return plant_id
+
+
+def get_plants(user_email):
+    """Get all plants for a specific user, newest first."""
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row  # lets us access columns by name
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM plants WHERE user_email = ? ORDER BY created_at DESC", (user_email,))
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(row) for row in rows]

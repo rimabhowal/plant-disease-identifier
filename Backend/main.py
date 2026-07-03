@@ -24,6 +24,12 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 import google.generativeai as genai
 from dotenv import load_dotenv
+from fastapi import File, UploadFile, Form
+from fastapi.staticfiles import StaticFiles
+import shutil
+import uuid
+from database import init_db, save_plant, get_plants
+from analysis import analyze_plant_image
 
 # Load environment variables from .env file
 load_dotenv()
@@ -39,6 +45,11 @@ else:
     genai_configured = True
 
 app = FastAPI(title="Backend API", version="0.1.0")
+# Create the database table on startup
+init_db()
+
+# Make uploaded images accessible via URL (e.g. http://localhost:8000/uploads/xyz.jpg)
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 # Enable CORS (Cross-Origin Resource Sharing) to allow frontend to connect
 # This is necessary because the frontend runs on a different port than the backend
@@ -92,5 +103,46 @@ async def get_random_quote():
             status_code=500,
             detail=f"Error generating quote: {str(e)}"
         )
+    
+
+
+@app.post("/api/analyze-plant")
+async def analyze_plant(
+    user_email: str = Form(...),
+    file: UploadFile = File(...),
+):
+    """
+    Receives a plant image, saves it, analyzes it with AI,
+    stores the result in the database, and returns the plant data.
+    """
+    try:
+        # 1. Save the uploaded image with a unique filename
+        file_extension = file.filename.split(".")[-1]
+        unique_name = f"{uuid.uuid4()}.{file_extension}"
+        image_path = f"uploads/{unique_name}"
+
+        with open(image_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+
+        # 2. Analyze the image with Gemini Vision (via LangChain)
+        analysis = analyze_plant_image(image_path)
+
+        # 3. Save the result to the database
+        plant_id = save_plant(user_email, image_path, analysis)
+
+        # 4. Return the complete plant data to the frontend
+        return {
+            "success": True,
+            "message": "Plant analyzed successfully",
+            "data": {
+                "id": plant_id,
+                "user_email": user_email,
+                "image_path": image_path,
+                **analysis,
+            },
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
 
     
