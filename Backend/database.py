@@ -70,3 +70,31 @@ def get_plant_by_id(plant_id, user_email):
     row = cursor.fetchone()
     conn.close()
     return dict(row) if row else None
+def delete_plant(plant_id, user_email):
+    """Delete a plant by id, but only if it belongs to this user.
+    Returns the deleted plant's image_path (so we can remove the file), or None."""
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
+    # First, find the plant (to get its image path and confirm ownership)
+    cursor.execute(
+        "SELECT * FROM plants WHERE id = ? AND user_email = ?",
+        (plant_id, user_email),
+    )
+    row = cursor.fetchone()
+
+    if row is None:
+        conn.close()
+        return None
+
+    image_path = row["image_path"]
+
+    # Now delete it
+    cursor.execute(
+        "DELETE FROM plants WHERE id = ? AND user_email = ?",
+        (plant_id, user_email),
+    )
+    conn.commit()
+    conn.close()
+    return image_path

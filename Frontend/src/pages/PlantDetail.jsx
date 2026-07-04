@@ -14,6 +14,8 @@ function PlantDetail() {
   const [plant, setPlant] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     const fetchPlant = async () => {
@@ -33,7 +35,20 @@ function PlantDetail() {
     };
     fetchPlant();
   }, [id, currentUser]);
-
+const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      const response = await fetch(
+        `http://localhost:8000/api/plants/${id}?user_email=${currentUser.email}`,
+        { method: "DELETE" }
+      );
+      if (!response.ok) throw new Error("Failed to delete plant.");
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Could not delete the plant.");
+      setDeleting(false);
+    }
+  };
   if (loading) {
     return <p className="text-center py-20 text-gray-500">Loading plant details... 🌱</p>;
   }
@@ -88,13 +103,42 @@ function PlantDetail() {
 
           {/* Action buttons (delete/export come in later issues) */}
           <div className="flex gap-3 pt-4 border-t">
-            <button className="bg-red-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-700">
+            <button
+              onClick={() => setShowConfirm(true)}
+              className="bg-red-600 text-white px-5 py-2 rounded-lg font-semibold hover:bg-red-700"
+            >
               Delete
             </button>
             <button className="bg-green-700 text-white px-5 py-2 rounded-lg font-semibold hover:bg-green-800">
               Export
             </button>
           </div>
+
+          {/* Confirmation dialog */}
+          {showConfirm && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
+              <div className="bg-white rounded-2xl p-6 w-full max-w-sm text-center">
+                <p className="text-lg font-semibold text-gray-800 mb-2">Delete this plant?</p>
+                <p className="text-sm text-gray-500 mb-6">This action cannot be undone.</p>
+                <div className="flex gap-3">
+                  <button
+                    onClick={handleDelete}
+                    disabled={deleting}
+                    className="flex-1 bg-red-600 text-white py-2 rounded-lg font-semibold hover:bg-red-700 disabled:opacity-50"
+                  >
+                    {deleting ? "Deleting..." : "Yes, delete"}
+                  </button>
+                  <button
+                    onClick={() => setShowConfirm(false)}
+                    disabled={deleting}
+                    className="flex-1 bg-gray-200 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-300 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -28,7 +28,7 @@ from fastapi import File, UploadFile, Form
 from fastapi.staticfiles import StaticFiles
 import shutil
 import uuid
-from database import init_db, save_plant, get_plants, get_plant_by_id
+from database import init_db, save_plant, get_plants, get_plant_by_id, delete_plant
 from analysis import analyze_plant_image
 
 # Load environment variables from .env file
@@ -175,4 +175,27 @@ async def get_plant(plant_id: int, user_email: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch plant: {str(e)}")       
 
+@app.delete("/api/plants/{plant_id}")
+async def remove_plant(plant_id: int, user_email: str):
+    """
+    Deletes a plant by ID, only if it belongs to the user.
+    Also removes the associated image file.
+    """
+    try:
+        image_path = delete_plant(plant_id, user_email)
+        if image_path is None:
+            raise HTTPException(status_code=404, detail="Plant not found")
+
+        # Clean up the image file (ignore if it's already gone)
+        if os.path.exists(image_path):
+            try:
+                os.remove(image_path)
+            except OSError:
+                pass  # file cleanup is best-effort
+
+        return {"success": True, "message": "Plant deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to delete plant: {str(e)}")
     
