@@ -1,3 +1,4 @@
+import PlantDetail from "./pages/PlantDetail";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Landing from "./pages/Landing";
 import SignupForm from "./components/SignupForm";
@@ -17,6 +18,14 @@ function App() {
           element={
             <ProtectedRoute>
               <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+         <Route
+          path="/plants/:id"
+          element={
+            <ProtectedRoute>
+              <PlantDetail />
             </ProtectedRoute>
           }
         />

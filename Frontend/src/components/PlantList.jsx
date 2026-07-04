@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 function PlantList({ plants = [] }) {
   if (plants.length === 0) {
     return (
@@ -12,7 +13,11 @@ function PlantList({ plants = [] }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {plants.map((plant) => (
-        <div key={plant.id} className="bg-white rounded-xl shadow-sm overflow-hidden">
+        <Link
+          to={`/plants/${plant.id}`}
+          key={plant.id}
+          className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition block"
+        >
           <img
             src={`http://localhost:8000/${plant.image_path}`}
             alt={plant.plant_name}
@@ -23,7 +28,7 @@ function PlantList({ plants = [] }) {
             <p className="text-sm text-red-600 font-semibold">{plant.disease}</p>
             <p className="text-sm text-gray-600 mt-1">Status: {plant.health_status}</p>
           </div>
-        </div>
+        </Link>
       ))}
     </div>
   );

@@ -58,3 +58,15 @@ def get_plants(user_email):
     rows = cursor.fetchall()
     conn.close()
     return [dict(row) for row in rows]
+def get_plant_by_id(plant_id, user_email):
+    """Get a single plant by id, but only if it belongs to this user."""
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT * FROM plants WHERE id = ? AND user_email = ?",
+        (plant_id, user_email),
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None

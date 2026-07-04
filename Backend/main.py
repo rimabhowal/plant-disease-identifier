@@ -28,7 +28,7 @@ from fastapi import File, UploadFile, Form
 from fastapi.staticfiles import StaticFiles
 import shutil
 import uuid
-from database import init_db, save_plant, get_plants
+from database import init_db, save_plant, get_plants, get_plant_by_id
 from analysis import analyze_plant_image
 
 # Load environment variables from .env file
@@ -158,6 +158,21 @@ async def list_plants(user_email: str):
             "data": plants,
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to fetch plants: {str(e)}")    
+        raise HTTPException(status_code=500, detail=f"Failed to fetch plants: {str(e)}") 
+
+@app.get("/api/plants/{plant_id}")
+async def get_plant(plant_id: int, user_email: str):
+    """
+    Returns a single plant by ID, only if it belongs to the user.
+    """
+    try:
+        plant = get_plant_by_id(plant_id, user_email)
+        if plant is None:
+            raise HTTPException(status_code=404, detail="Plant not found")
+        return {"success": True, "data": plant}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch plant: {str(e)}")       
 
     
