@@ -11,7 +11,20 @@ function PlantList({ plants = [] }) {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {/* Plant cards will go here later */}
+      {plants.map((plant) => (
+        <div key={plant.id} className="bg-white rounded-xl shadow-sm overflow-hidden">
+          <img
+            src={`http://localhost:8000/${plant.image_path}`}
+            alt={plant.plant_name}
+            className="w-full h-40 object-cover"
+          />
+          <div className="p-4">
+            <h3 className="font-bold text-green-800 text-lg">{plant.plant_name}</h3>
+            <p className="text-sm text-red-600 font-semibold">{plant.disease}</p>
+            <p className="text-sm text-gray-600 mt-1">Status: {plant.health_status}</p>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

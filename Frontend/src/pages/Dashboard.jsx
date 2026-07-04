@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { useNavigate } from "react-router-dom";
@@ -5,10 +6,18 @@ import { useAuth } from "../context/AuthContext";
 import Footer from "../components/Footer";
 import UploadButton from "../components/UploadButton";
 import PlantList from "../components/PlantList";
+import ImageUploadModal from "../components/ImageUploadModal";
 
 function Dashboard() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
+  const [showModal, setShowModal] = useState(false);
+  const [plants, setPlants] = useState([]);
+
+  // When a plant is successfully analyzed, add it to the top of the list
+  const handleUploadSuccess = (newPlant) => {
+    setPlants((prev) => [newPlant, ...prev]);
+  };
 
   const handleLogout = async () => {
     try {
@@ -41,12 +50,18 @@ function Dashboard() {
           Logged in as {currentUser?.email}
         </p>
 
-        <div className="mb-8">
-          <UploadButton />
+       <div className="mb-8">
+          <UploadButton onClick={() => setShowModal(true)} />
         </div>
 
-        <PlantList />
+        <PlantList plants={plants} />
       </main>
+      {showModal && (
+        <ImageUploadModal
+          onClose={() => setShowModal(false)}
+          onSuccess={handleUploadSuccess}
+        />
+      )}
 
       <Footer />
     </div>
