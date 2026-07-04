@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { signOut } from "firebase/auth";
 import { auth } from "../config/firebase";
 import { useNavigate } from "react-router-dom";
@@ -7,18 +6,40 @@ import Footer from "../components/Footer";
 import UploadButton from "../components/UploadButton";
 import PlantList from "../components/PlantList";
 import ImageUploadModal from "../components/ImageUploadModal";
+import { useState, useEffect } from "react";
 
 function Dashboard() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [plants, setPlants] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // When a plant is successfully analyzed, add it to the top of the list
   const handleUploadSuccess = (newPlant) => {
     setPlants((prev) => [newPlant, ...prev]);
   };
+// Fetch the user's saved plants when the dashboard loads
+  useEffect(() => {
+    const fetchPlants = async () => {
+      if (!currentUser) return;
+      try {
+        const response = await fetch(
+          `http://localhost:8000/api/plants?user_email=${currentUser.email}`
+        );
+        if (!response.ok) throw new Error("Failed to load plants.");
+        const result = await response.json();
+        setPlants(result.data);
+      } catch (err) {
+        setError(err.message || "Could not load your plants.");
+      } finally {
+        setLoading(false);
+      }
+    };
 
+    fetchPlants();
+  }, [currentUser]);
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -54,7 +75,13 @@ function Dashboard() {
           <UploadButton onClick={() => setShowModal(true)} />
         </div>
 
-        <PlantList plants={plants} />
+       {loading ? (
+          <p className="text-center text-gray-500 py-16">Loading your plants... 🌱</p>
+        ) : error ? (
+          <p className="text-center text-red-600 py-16">{error}</p>
+        ) : (
+          <PlantList plants={plants} />
+        )}
       </main>
       {showModal && (
         <ImageUploadModal

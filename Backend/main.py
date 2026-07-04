@@ -142,7 +142,22 @@ async def analyze_plant(
             },
         }
 
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
+@app.get("/api/plants")
+async def list_plants(user_email: str):
+    """
+    Returns all plants belonging to a specific user, newest first.
+    """
+    try:
+        plants = get_plants(user_email)
+        return {
+            "success": True,
+            "message": "Plants retrieved successfully",
+            "data": plants,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch plants: {str(e)}")    
 
     
