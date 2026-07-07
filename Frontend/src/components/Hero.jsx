@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 function Hero() {
   return (
     <section className="bg-green-50 text-center px-6 py-20">
@@ -8,9 +9,9 @@ function Hero() {
         Upload a photo of your plant and let our AI detect diseases, pests,
         and health issues in seconds.
       </p>
-      <a href="#" className="bg-green-700 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-800">
+      <Link to="/signup" className="bg-green-700 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-800">
         Get Started
-      </a>
+      </Link>
     </section>
   );
 }

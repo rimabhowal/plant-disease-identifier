@@ -1,22 +1,25 @@
 """
-Backend - FastAPI Application
+Backend - PlantCare AI FastAPI Application
 
 Available Endpoints:
-    GET /                    - Welcome message
-    GET /health              - Health check endpoint
-    GET /api/random-quote    - Sample endpoint to connect Frontend and Backend (generates random quote using Gemini LLM)
+    GET    /                          - Welcome message
+    GET    /health                    - Health check
+    POST   /api/analyze-plant         - Upload image, analyze with Gemini Vision (LangChain), save to DB
+    GET    /api/plants                - Get all of a user's analyzed plants
+    GET    /api/plants/{id}           - Get a single plant's full details
+    DELETE /api/plants/{id}           - Delete a plant and its image
+    GET    /api/plants/{id}/export    - Export a plant analysis as Markdown
 
 To run this server:
     uvicorn main:app --reload
 
-The server will start at: http://localhost:8000
-API documentation will be available at: http://localhost:8000/docs
+Server runs at http://localhost:8000  |  API docs at http://localhost:8000/docs
 
 Setup:
-    1. Install dependencies: pip install -r requirements.txt
-    2. Get your Google API key from: https://makersuite.google.com/app/apikey
-    3. Create a .env file in the Backend directory with: GOOGLE_API_KEY=your_api_key_here
-    4. Run the server: uvicorn main:app --reload
+    1. Install dependencies (uv add -r requirements.txt)
+    2. Get a Google API key: https://aistudio.google.com/app/apikey
+    3. Create a .env file in Backend/ with: GOOGLE_API_KEY=your_key_here
+    4. Run: uvicorn main:app --reload
 """
 
 import os
