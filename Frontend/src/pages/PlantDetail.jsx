@@ -5,6 +5,7 @@ import ImageViewer from "../components/ImageViewer";
 import DiseaseBadge from "../components/DiseaseBadge";
 import PestBadge from "../components/PestBadge";
 import RecommendationList from "../components/RecommendationList";
+import ExportButton from "../components/ExportButton";
 
 function PlantDetail() {
   const { id } = useParams();
@@ -109,9 +110,7 @@ const handleDelete = async () => {
             >
               Delete
             </button>
-            <button className="bg-green-700 text-white px-5 py-2 rounded-lg font-semibold hover:bg-green-800">
-              Export
-            </button>
+            <ExportButton plantId={id} />
           </div>
 
           {/* Confirmation dialog */}

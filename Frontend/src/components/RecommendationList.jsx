@@ -1,11 +1,19 @@
 import RecommendationCard from "./RecommendationCard";
 
 function RecommendationList({ treatment }) {
-  // The AI returns treatment as one block of text. Split it into separate
-  // sentences/steps so each becomes its own recommendation card.
+  if (!treatment) {
+    return <p className="text-gray-500">No recommendations available.</p>;
+  }
+
+  // Clean up the treatment text and split into meaningful recommendations
   const recommendations = treatment
-    ? treatment.split(/(?<=\.)\s+/).filter((s) => s.trim().length > 0)
-    : [];
+    // Remove markdown bold markers (**text**)
+    .replace(/\*\*/g, "")
+    // Split on newlines OR numbered list markers (1. 2. etc.) OR sentence ends
+    .split(/\n+|(?:^|\s)\d+\.\s+|(?<=\.)\s+(?=[A-Z])/)
+    // Clean each piece and drop empties or lone numbers/punctuation
+    .map((s) => s.trim())
+    .filter((s) => s.length > 3 && !/^\d+\.?$/.test(s));
 
   if (recommendations.length === 0) {
     return <p className="text-gray-500">No recommendations available.</p>;
