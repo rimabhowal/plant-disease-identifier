@@ -1,8 +1,23 @@
+
+
 # Plant Disease Identifier
 
-A web application that helps users identify plant diseases and issues by uploading photos of their plants. The application uses Gemini Vision LLM to analyze images and automatically detect diseases, pests, health issues, and provide personalized treatment recommendations. Users can view all their analyzed plants on a dashboard and export analysis details as Markdown.
+> My first complete full-stack application — built to learn React, FastAPI, Firebase, and AI/LLM integration end to end.
+
+A web application that helps users identify plant diseases and issues by uploading photos of their plants. The application uses Gemini Vision LLM (via LangChain) to analyze images and automatically detect diseases, pests, and health issues, and to provide personalized treatment recommendations. Users can sign up, log in, view all their analyzed plants on a dashboard, see detailed diagnoses, delete plants, and export analysis details as Markdown.
 
 ---
+
+## Screenshots
+
+### Home Page
+![Home Page](screenshots/homepage.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Plant Detail View
+![Plant Detail View](screenshots/plantdetail.png)
 
 ## Table of Contents
 
@@ -348,6 +363,3 @@ User → Click Plant Card → GET /api/plants/:id → Backend
 
 ---
 
-## License
-
-This is a template project for educational purposes.
